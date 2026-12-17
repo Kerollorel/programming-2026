@@ -1,0 +1,49 @@
+module tools
+    use types, only: ikind, rkind
+    use records, only: somestr
+    implicit none
+    private
+    public :: printrecords, totalval, val
+contains
+
+    subroutine printrecords(items)
+        implicit none
+        type(somestr), dimension(:), intent(in) :: items
+        integer(kind=ikind) :: i
+        do i=1, ubound(items, 1)
+            print *, items(i)%id, items(i)%value
+        end do
+    end subroutine printrecords
+
+    function totalval(items) result(total)
+        implicit none
+        type(somestr), dimension(:), intent(in) :: items
+        real(kind=rkind) :: total
+        integer(kind=ikind) :: i
+        total = 0.0_rkind
+        do i=1, ubound(items, 1)
+            total = total + items(i)%value
+        end do
+    end function totalval
+
+    function val(items) result(best_id)
+        implicit none
+        type(somestr), dimension(:), intent(in) :: items
+        real(kind=rkind) :: best_val
+        integer(kind=ikind) :: best_id, i
+
+        if (size(items) == 0) then
+            error stop "Need at least one record."
+        end if
+
+        best_val = items(1)%value
+        best_id = items(1)%id
+
+        do i=2, ubound(items, 1)
+            if (items(i)%value > best_val) then
+                best_val = items(i)%value
+                best_id = items(i)%id
+            end if
+        end do
+    end function val
+end module tools
